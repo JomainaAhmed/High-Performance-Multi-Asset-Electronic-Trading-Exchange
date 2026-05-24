@@ -1,0 +1,64 @@
+# Portfolio Management & Multi-Asset Exchange Test Script
+
+# =========================================================
+# 1. TRADER CREATION & DEPOSIT
+# =========================================================
+CREATE_TRADER ALICE "Alice Smith" 100000
+CREATE_TRADER BOB "Bob Jones" 50000
+DEPOSIT_FUNDS BOB 25000
+
+# =========================================================
+# 2. STANDARD MATCHES (Phase 3 updates)
+# =========================================================
+# Note: Symbol starts with '+' to dynamically initialize simple order book for AAPL
+BUY +AAPL 100 150 TRADER ALICE;
+SELL AAPL 100 150 TRADER BOB;
+
+# Verify accounts after matching
+VIEW_ACCOUNT ALICE
+VIEW_ACCOUNT BOB
+
+# =========================================================
+# 3. POSITION CLOSURES & P&L REVISIONS
+# =========================================================
+BUY AAPL 100 140 TRADER BOB;
+SELL AAPL 100 140 TRADER ALICE;
+
+# Verify accounts showing realized PnL
+VIEW_ACCOUNT ALICE
+VIEW_ACCOUNT BOB
+
+# =========================================================
+# 4. ORDER MANAGEMENT (Phase 4 updates)
+# =========================================================
+# Submit limit order and modify it
+BUY +MSFT 100 150 TRADER ALICE;
+MODIFY_ORDER -1 PRICE 155
+DISPLAY -1
+
+# Submit limit order and cancel it
+BUY MSFT 100 160 TRADER BOB;
+CANCEL_ORDER -1
+DISPLAY -1
+
+# Submit Market Order
+BUY_MARKET MSFT 10 TRADER ALICE;
+SELL_MARKET MSFT 10 TRADER BOB;
+
+# Submit Stop Loss trigger order
+SELL_STOP AAPL 50 140 TRADER BOB;
+
+# =========================================================
+# 5. TELEMETRY & HISTORY QUERIES (Phases 5 & 6)
+# =========================================================
+VIEW_TRADE_HISTORY
+VIEW_SYMBOL_HISTORY AAPL
+EXPORT_TRADES_CSV
+VIEW_MARKET_STATS
+VIEW_SYMBOL_STATS AAPL
+EXPORT_ANALYTICS
+
+# =========================================================
+# 6. BENCHMARK SUITE RUN (Phase 9)
+# =========================================================
+RUN_BENCHMARK
